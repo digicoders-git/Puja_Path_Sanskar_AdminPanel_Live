@@ -10,7 +10,7 @@ const THEME_LIGHT = "#fff4ee";
 const THEME_DARK = "#c9541a";
 
 const EMPTY = {
-  title: "", description: "", discountType: "percentage", discountValue: "",
+  title: "", code: "", description: "", discountType: "percentage", discountValue: "",
   applicableTo: "all", pujas: [], minAmount: 0, priority: 0,
   startDate: "", endDate: "",
 };
@@ -75,7 +75,13 @@ export default function OffersPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const payload = { ...form, discountValue: Number(form.discountValue), minAmount: Number(form.minAmount), priority: Number(form.priority) };
+    const payload = {
+      ...form,
+      code: form.code ? form.code.trim().toUpperCase() : "",
+      discountValue: Number(form.discountValue),
+      minAmount: Number(form.minAmount),
+      priority: Number(form.priority)
+    };
     const res = editData ? await updateOffer(token, editData._id, payload) : await createOffer(token, payload);
     if (res.success) {
       toast.success(editData ? "Offer updated!" : "Offer created!");
@@ -184,7 +190,14 @@ export default function OffersPage() {
                       <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: THEME_LIGHT }}>
                         <FaTag style={{ color: THEME }} className="text-xs" />
                       </div>
-                      <span className="font-semibold text-gray-700 text-xs">{o.title}</span>
+                      <div>
+                        <span className="font-semibold text-gray-700 text-xs block">{o.title}</span>
+                        {o.code && (
+                          <span className="inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-700 tracking-wider">
+                            {o.code}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
@@ -257,10 +270,22 @@ export default function OffersPage() {
             <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 px-5 py-4">
               <div className="space-y-3">
 
-                {/* Title */}
-                <div>
-                  <label className={labelCls}>Title *</label>
-                  <input name="title" value={form.title} onChange={handleChange} required placeholder="e.g. Diwali Special 20% off" className={inputCls} />
+                {/* Title & Coupon Code */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelCls}>Title *</label>
+                    <input name="title" value={form.title} onChange={handleChange} required placeholder="e.g. Diwali Special 20% off" className={inputCls} />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Coupon / Offer Code</label>
+                    <input
+                      name="code"
+                      value={form.code || ""}
+                      onChange={handleChange}
+                      placeholder="e.g. DIWALI20"
+                      className={inputCls + " uppercase tracking-wider font-semibold"}
+                    />
+                  </div>
                 </div>
 
                 {/* Description */}
