@@ -1,0 +1,38 @@
+@import "tailwindcss";
+:root {
+  --app-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+  font-family: var(--app-font);
+}
+
+.pac-container {
+  z-index: 99999 !important;
+  background-color: #ffffff !important;
+  border-radius: 12px !important;
+  border: 1px solid #fed7aa !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08) !important;
+  filter: none !important;
+}
+
+.pac-logo::after,
+.pac-container::after {
+  display: none !important;
+  content: none !important;
+  background-image: none !important;
+  height: 0 !important;
+  padding: 0 !important;
+}
+
+/* Make interactive elements and hover states show a pointer cursor globally */
+[class*="hover:bg-"],
+[class*="hover:shadow"],
+[class*="hover:text-"],
+[class*="hover:scale"],
+tr, 
+button,
+[role="button"],
+select {
+  cursor: pointer;
+}
