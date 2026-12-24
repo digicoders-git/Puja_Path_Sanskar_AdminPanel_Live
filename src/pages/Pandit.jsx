@@ -43,6 +43,7 @@ const EMPTY = {
   availableCities: [], travelWillingness: "", maxDistance: "",
   availabilityType: "", availableDays: [], emergencyBooking: "",
   bankDetails: "", declaration: false,
+  averageRating: 0, totalReviews: 0,
   selectedPujas: [],
 };
 
@@ -550,7 +551,12 @@ export default function PanditPage() {
                       </div>
                       <div>
                         <p className="font-bold text-gray-800 text-sm leading-tight">{p.fullName}</p>
-                        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{p.gender} • {p.dob || "N/A"}</p>
+                        <div className="flex items-center gap-2 mt-0.5">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-600">
+                            <FaStar className="text-[10px] text-amber-500" /> {Number(p.averageRating || 0).toFixed(1)} ({p.totalReviews ?? 0})
+                          </span>
+                          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">• {p.gender} • {p.dob || "N/A"}</span>
+                        </div>
                       </div>
                     </div>
                   </td>
@@ -941,6 +947,32 @@ export default function PanditPage() {
                       ))}
                     </div>
                   </div>
+                  <div>
+                    <label className={labelCls}>Rating (Out of 5)</label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="5"
+                      name="averageRating"
+                      value={form.averageRating === "" ? "" : form.averageRating}
+                      onChange={(e) => setForm((prev) => ({ ...prev, averageRating: e.target.value }))}
+                      placeholder="e.g. 4.8"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Review Count</label>
+                    <input
+                      type="number"
+                      min="0"
+                      name="totalReviews"
+                      value={form.totalReviews === "" ? "" : form.totalReviews}
+                      onChange={(e) => setForm((prev) => ({ ...prev, totalReviews: e.target.value }))}
+                      placeholder="e.g. 25"
+                      className={inputCls}
+                    />
+                  </div>
                 </>)}
 
                 {step === 2 && (<>
@@ -1158,7 +1190,10 @@ export default function PanditPage() {
                       </span>
                     </div>
                     <p className="text-white/80 font-medium text-sm flex items-center gap-1.5 mt-1">
-                      <FaTag className="text-[10px]" /> {(Array.isArray(viewData.specializations) ? viewData.specializations[0] : viewData.specialization) || "Pandit"} • {viewData.totalExperience || viewData.experience} Years Exp.
+                      <FaTag className="text-[10px]" /> {(Array.isArray(viewData.specializations) ? viewData.specializations[0] : viewData.specialization) || "Pandit"} • {viewData.totalExperience || viewData.experience} Years Exp. •{" "}
+                      <span className="inline-flex items-center gap-1 text-amber-200 font-bold">
+                        <FaStar className="text-[11px]" /> {Number(viewData.averageRating || 0).toFixed(1)} ({viewData.totalReviews ?? 0} Reviews)
+                      </span>
                     </p>
                   </div>
                 </div>
