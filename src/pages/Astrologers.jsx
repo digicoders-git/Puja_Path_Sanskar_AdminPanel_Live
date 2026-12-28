@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import ImagePreviewModal from "../components/ImagePreviewModal";
 import { useNavigate } from "react-router-dom";
 import { FaUserTie, FaLanguage, FaStar, FaPhoneAlt, FaInbox, FaSearch, FaTimes, FaChevronLeft, FaChevronRight, FaTrash, FaEdit, FaPlus, FaCheckCircle, FaTimesCircle, FaEye, FaUpload, FaCrop, FaUndo, FaSearchPlus, FaSearchMinus, FaRedo } from "react-icons/fa";
 
@@ -35,6 +36,7 @@ export default function Astrologers() {
   const [currentPage, setCurrentPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentAstrologer, setCurrentAstrologer] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
   const navigate = useNavigate();
 
   // Image Cropper/Adjuster State
@@ -379,7 +381,16 @@ export default function Astrologers() {
                   <tr key={a._id} className="border-t border-gray-50 transition-colors hover:bg-orange-50">
                     <td className="px-6 py-4 text-gray-400 font-medium">{(currentPage - 1) * perPage + i + 1}</td>
                     <td className="px-6 py-4 font-semibold text-gray-800 whitespace-nowrap flex items-center gap-3">
-                      <div className="relative w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-lg shadow-sm border border-orange-200 overflow-hidden flex-shrink-0">
+                      <div
+                        onClick={() => {
+                          const src = getImageSrc(a.image);
+                          if (src) setPreviewImage({ src, name: a.name });
+                        }}
+                        className={`relative w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-lg shadow-sm border border-orange-200 overflow-hidden flex-shrink-0 ${
+                          getImageSrc(a.image) ? "cursor-pointer hover:ring-2 hover:ring-[#E8621A] transition-all" : ""
+                        }`}
+                        title={getImageSrc(a.image) ? "Click to view photo" : ""}
+                      >
                         {(() => {
                           const src = getImageSrc(a.image);
                           if (src) {
@@ -965,6 +976,7 @@ export default function Astrologers() {
           </div>
         </div>
       )}
+      <ImagePreviewModal image={previewImage} onClose={() => setPreviewImage(null)} />
     </div>
   );
 }

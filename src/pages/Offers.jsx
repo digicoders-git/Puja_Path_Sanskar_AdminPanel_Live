@@ -10,7 +10,7 @@ const THEME_LIGHT = "#fff4ee";
 const THEME_DARK = "#c9541a";
 
 const EMPTY = {
-  title: "", code: "", description: "", discountType: "percentage", discountValue: "",
+  title: "", code: "", description: "", offerFor: "pandit", discountType: "percentage", discountValue: "",
   applicableTo: "all", pujas: [], minAmount: 0, priority: 0,
   startDate: "", endDate: "",
 };
@@ -29,6 +29,7 @@ export default function OffersPage() {
   const [submitting, setSubmitting] = useState(false);
   const [deleteId, setDeleteId] = useState(null);
   const [search, setSearch] = useState("");
+  const [offerForFilter, setOfferForFilter] = useState("all");
 
   const fetchAll = async () => {
     setLoading(true);
@@ -56,7 +57,18 @@ export default function OffersPage() {
   useEffect(() => { fetchAll(); }, [token]);
 
   const openCreate = () => { setEditData(null); setForm(EMPTY); setShowModal(true); };
-  const openEdit = (o) => { setEditData(o); setForm({ ...EMPTY, ...o, startDate: o.startDate?.slice(0, 10), endDate: o.endDate?.slice(0, 10) }); setShowModal(true); };
+  const openEdit = (o) => {
+    setEditData(o);
+    setForm({
+      ...EMPTY,
+      ...o,
+      offerFor: o.offerFor || "pandit",
+      pujas: Array.isArray(o.pujas) ? o.pujas.map((p) => p?._id || p) : [],
+      startDate: o.startDate?.slice(0, 10),
+      endDate: o.endDate?.slice(0, 10),
+    });
+    setShowModal(true);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -110,8 +122,10 @@ export default function OffersPage() {
   };
 
   const filtered = offers.filter((o) => {
+    const target = o.offerFor || "pandit";
+    if (offerForFilter !== "all" && target !== offerForFilter) return false;
     const q = search.toLowerCase();
-    return o.title?.toLowerCase().includes(q) || o.discountType?.toLowerCase().includes(q);
+    return o.title?.toLowerCase().includes(q) || o.code?.toLowerCase().includes(q) || o.discountType?.toLowerCase().includes(q);
   });
 
   return (
@@ -145,6 +159,27 @@ export default function OffersPage() {
           ))}
         </div>
       )}
+
+      {/* Filter Tabs + Search */}
+      <div className="flex flex-wrap gap-2 mb-3">
+        {[
+          { key: "all", label: `All (${offers.length})` },
+          { key: "pandit", label: `Pandit / Puja (${offers.filter((o) => (o.offerFor || "pandit") === "pandit").length})` },
+          { key: "astrologer", label: `Astrologer (${offers.filter((o) => o.offerFor === "astrologer").length})` },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setOfferForFilter(tab.key)}
+            className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
+              offerForFilter === tab.key ? "text-white shadow-sm" : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
+            }`}
+            style={offerForFilter === tab.key ? { backgroundColor: THEME } : {}}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
       {/* Search */}
       <div className="mb-4 relative">
@@ -206,9 +241,15 @@ export default function OffersPage() {
                     </span>
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <span className={`px-2 py-1 rounded-full text-xs font-bold ${o.applicableTo === "all" ? "bg-blue-50 text-blue-600" : "bg-purple-50 text-purple-600"}`}>
-                      {o.applicableTo === "all" ? "All Pujas" : "Specific"}
-                    </span>
+                    {o.offerFor === "astrologer" ? (
+                      <span className="px-2 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                        Astrologer (1-Time)
+                      </span>
+                    ) : (
+                      <span className={`px-2 py-1 rounded-full text-xs font-bold ${o.applicableTo === "all" ? "bg-blue-50 text-blue-600" : "bg-purple-50 text-purple-600"}`}>
+                        {o.applicableTo === "all" ? "Pandit • All Pujas" : "Pandit • Specific"}
+                      </span>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">{o.priority}</td>
                   <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">₹{o.minAmount}</td>
@@ -270,6 +311,31 @@ export default function OffersPage() {
             <form onSubmit={handleSubmit} className="overflow-y-auto flex-1 px-5 py-4">
               <div className="space-y-3">
 
+                {/* Offer For */}
+                <div>
+                  <label className={labelCls}>Offer For *</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {[
+                      { value: "pandit", label: "Pandit / Puja" },
+                      { value: "astrologer", label: "Astrologer (1-Time)" },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setForm((prev) => ({ ...prev, offerFor: opt.value }))}
+                        className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all ${
+                          (form.offerFor || "pandit") === opt.value
+                            ? "text-white border-transparent shadow-sm"
+                            : "bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100"
+                        }`}
+                        style={(form.offerFor || "pandit") === opt.value ? { backgroundColor: THEME } : {}}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {/* Title & Coupon Code */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
@@ -301,6 +367,7 @@ export default function OffersPage() {
                     <label className={labelCls}>Discount Type *</label>
                     <select name="discountType" value={form.discountType} onChange={handleChange} className={inputCls}>
                       <option value="percentage">Percentage (%)</option>
+                      <option value="amount">Fixed Amount (₹)</option>
                     </select>
                   </div>
                   <div>
@@ -311,23 +378,36 @@ export default function OffersPage() {
                 </div>
 
                 {/* Applicable To + Priority */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className={labelCls}>Applicable To *</label>
-                    <select name="applicableTo" value={form.applicableTo} onChange={handleChange} className={inputCls}>
-                      <option value="all">All Pujas</option>
-                      <option value="specific">Specific Puja</option>
-                    </select>
+                {(form.offerFor || "pandit") === "pandit" ? (
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelCls}>Applicable To *</label>
+                      <select name="applicableTo" value={form.applicableTo} onChange={handleChange} className={inputCls}>
+                        <option value="all">All Pujas</option>
+                        <option value="specific">Specific Puja</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className={labelCls}>Priority</label>
+                      <input name="priority" type="number" value={form.priority} onChange={handleChange}
+                        placeholder="e.g. 5 (jitna zyada utna pehle)" className={inputCls} />
+                    </div>
                   </div>
-                  <div>
-                    <label className={labelCls}>Priority</label>
-                    <input name="priority" type="number" value={form.priority} onChange={handleChange}
-                      placeholder="e.g. 5 (jitna zyada utna pehle)" className={inputCls} />
+                ) : (
+                  <div className="grid grid-cols-2 gap-3 items-end">
+                    <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-800">
+                      Valid once per user on any Astrologer consultation.
+                    </div>
+                    <div>
+                      <label className={labelCls}>Priority</label>
+                      <input name="priority" type="number" value={form.priority} onChange={handleChange}
+                        placeholder="e.g. 5" className={inputCls} />
+                    </div>
                   </div>
-                </div>
+                )}
 
                 {/* Specific Pujas Checkboxes */}
-                {form.applicableTo === "specific" && (
+                {(form.offerFor || "pandit") === "pandit" && form.applicableTo === "specific" && (
                   <div>
                     <label className={labelCls}>Select Pujas * <span className="text-red-400">(kam se kam ek select karo)</span></label>
                     <div className="border border-gray-200 rounded-xl p-3 max-h-40 overflow-y-auto space-y-2 bg-gray-50">

@@ -14,6 +14,8 @@ import {
   FaMapMarkerAlt
 } from "react-icons/fa";
 import PanditCharts from "../components/PanditCharts";
+import ImagePreviewModal from "../components/ImagePreviewModal";
+import { getSpecColor } from "../utils/specColor";
 
 const THEME = "#E8621A";
 const THEME_LIGHT = "#fff4ee";
@@ -118,6 +120,7 @@ const FilePreview = ({ file, existingPath, type = "image", onRemove }) => {
           className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] shadow-lg"
         >✕</button>
       )}
+      <ImagePreviewModal image={previewImage} onClose={() => setPreviewImage(null)} />
     </div>
   );
 };
@@ -139,6 +142,7 @@ export default function PanditPage() {
   const [deleteId, setDeleteId] = useState(null);
   const [viewData, setViewData] = useState(null);
   const [viewLoading, setViewLoading] = useState(false);
+  const [previewImage, setPreviewImage] = useState(null);
   const [step, setStep] = useState(1);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -530,7 +534,13 @@ export default function PanditPage() {
                   {/* Pandit Info */}
                   <td className="px-4 py-3 whitespace-nowrap">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-gray-100 border-2 border-white shadow-sm overflow-hidden flex-shrink-0 flex items-center justify-center">
+                      <div
+                        onClick={() => p.profilePhoto && setPreviewImage({ src: formatMediaUrl(p.profilePhoto), name: p.fullName })}
+                        className={`w-10 h-10 rounded-full bg-gray-100 border-2 border-white shadow-sm overflow-hidden flex-shrink-0 flex items-center justify-center ${
+                          p.profilePhoto ? "cursor-pointer hover:ring-2 hover:ring-[#E8621A] transition-all" : ""
+                        }`}
+                        title={p.profilePhoto ? "Click to view photo" : ""}
+                      >
                         {p.profilePhoto ? (
                           <img
                             src={formatMediaUrl(p.profilePhoto)}
@@ -579,7 +589,13 @@ export default function PanditPage() {
                   <td className="px-4 py-3 whitespace-nowrap">
                     <div className="flex flex-wrap gap-1 max-w-[200px]">
                       {(Array.isArray(p.specializations) ? p.specializations : [p.specialization]).filter(Boolean).slice(0, 2).map((s, idx) => (
-                        <span key={idx} className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-orange-100 text-orange-600 border border-orange-200">{s}</span>
+                        <span
+                          key={idx}
+                          className="text-[11px] font-extrabold uppercase tracking-wide"
+                          style={{ color: getSpecColor(s) }}
+                        >
+                          {s}{idx === 0 && (Array.isArray(p.specializations) ? p.specializations : [p.specialization]).filter(Boolean).length > 1 ? "," : ""}
+                        </span>
                       ))}
                       {(p.specializations?.length > 2) && <span className="text-[9px] text-gray-400 font-bold">+{p.specializations.length - 2}</span>}
                     </div>
@@ -1177,7 +1193,12 @@ export default function PanditPage() {
               </div>
               <div className="flex items-center justify-between relative z-10">
                 <div className="flex items-center gap-5">
-                  <div className="w-20 h-20 rounded-2xl bg-white/20 p-1 backdrop-blur-md flex items-center justify-center overflow-hidden border-2 border-white/40 shadow-xl">
+                  <div
+                    onClick={() => viewData.profilePhoto && setPreviewImage({ src: formatMediaUrl(viewData.profilePhoto), name: viewData.fullName })}
+                    className={`w-20 h-20 rounded-2xl bg-white/20 p-1 backdrop-blur-md flex items-center justify-center overflow-hidden border-2 border-white/40 shadow-xl ${
+                      viewData.profilePhoto ? "cursor-pointer hover:scale-105 transition-transform" : ""
+                    }`}
+                  >
                     {viewData.profilePhoto 
                       ? <img src={formatMediaUrl(viewData.profilePhoto)} className="w-full h-full object-cover rounded-xl" /> 
                       : <FaUserCircle className="text-5xl text-white/50" />}
@@ -1650,6 +1671,7 @@ export default function PanditPage() {
           </div>
         </div>
       )}
+      <ImagePreviewModal image={previewImage} onClose={() => setPreviewImage(null)} />
     </div>
   );
 }

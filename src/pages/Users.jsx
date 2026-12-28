@@ -3,6 +3,19 @@ import { useAuth } from "../context/AuthContext";
 import { getAllUsers, updateUser, deleteUser, toggleUserStatus } from "../services/userService";
 import { FaUser, FaPhone, FaInbox, FaSearch, FaTimes, FaChevronLeft, FaChevronRight, FaTrash, FaEdit } from "react-icons/fa";
 import { toast } from "sonner";
+import ImagePreviewModal from "../components/ImagePreviewModal";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "";
+const formatUserImage = (url) => {
+  if (!url) return "";
+  const clean = String(url).replace(/\\/g, "/").trim();
+  if (!clean) return "";
+  if (clean.startsWith("http://") || clean.startsWith("https://") || clean.startsWith("data:")) {
+    return clean;
+  }
+  const path = clean.startsWith("/") ? clean : `/${clean}`;
+  return API_BASE ? `${API_BASE.replace(/\/+$/, "")}${path}` : path;
+};
 
 const THEME = "#E8621A";
 const THEME_LIGHT = "#fff4ee";
@@ -18,6 +31,7 @@ export default function Users() {
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteId, setDeleteId] = useState(null);
   const [editData, setEditData] = useState(null);
+  const [previewImage, setPreviewImage] = useState(null);
 
   const fetchUsers = async () => {
     setLoading(true);
@@ -164,9 +178,41 @@ export default function Users() {
                   <tr key={u._id} className="border-t border-gray-50 transition-colors hover:bg-orange-50">
                     <td className="px-8 py-4 text-gray-400 font-medium">{(currentPage - 1) * perPage + i + 1}</td>
                     <td className="px-8 py-4 font-semibold text-gray-800 whitespace-nowrap">
-                      <div className="flex items-center gap-2">
-                        <FaUser className="text-gray-300" />
-                        {u.name}
+                      <div className="flex items-center gap-3">
+                        {(() => {
+                          const imgSrc = formatUserImage(u.profileImage);
+                          return (
+                            <div
+                              onClick={() => imgSrc && setPreviewImage({ src: imgSrc, name: u.name || "User" })}
+                              className={`w-9 h-9 rounded-full bg-orange-50 border border-orange-200 overflow-hidden flex-shrink-0 flex items-center justify-center ${
+                                imgSrc ? "cursor-pointer hover:ring-2 hover:ring-[#E8621A] transition-all" : ""
+                              }`}
+                              title={imgSrc ? "Click to view photo" : ""}
+                            >
+                              {imgSrc ? (
+                                <img
+                                  src={imgSrc}
+                                  alt={u.name}
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                    if (e.currentTarget.nextSibling) {
+                                      e.currentTarget.nextSibling.style.display = "flex";
+                                    }
+                                  }}
+                                />
+                              ) : null}
+                              <span
+                                className="w-full h-full flex items-center justify-center text-xs font-bold text-orange-600"
+                                style={{ display: imgSrc ? "none" : "flex" }}
+                              >
+                                {u.name ? u.name[0].toUpperCase() : <FaUser className="text-gray-300" />}
+                              </span>
+                            </div>
+                          );
+                        })()}
+                        <span>{u.name}</span>
                       </div>
                     </td>
                     <td className="px-8 py-4 text-gray-500 whitespace-nowrap">
@@ -305,6 +351,8 @@ export default function Users() {
           </div>
         </div>
       )}
+      {/* Image Lightbox Modal */}
+      <ImagePreviewModal image={previewImage} onClose={() => setPreviewImage(null)} />
     </div>
   );
 }
