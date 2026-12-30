@@ -12,6 +12,9 @@ const PRESET_COLORS = [
 const FALLBACK_PALETTE = [
   "#ea580c", "#dc2626", "#16a34a", "#2563eb",
   "#9333ea", "#db2777", "#0d9488", "#4f46e5",
+  "#d97706", "#0284c7", "#059669", "#7c3aed",
+  "#be123c", "#b45309", "#15803d", "#1d4ed8",
+  "#a21caf", "#0f766e", "#4338ca", "#c2410c",
 ];
 
 export function getSpecColor(label = "") {
@@ -29,4 +32,45 @@ export function getSpecColor(label = "") {
     hash = lower.charCodeAt(i) + ((hash << 5) - hash);
   }
   return FALLBACK_PALETTE[Math.abs(hash) % FALLBACK_PALETTE.length];
+}
+
+export function buildUniqueColorMap(labels = []) {
+  const unique = [];
+  const seen = new Set();
+  for (const raw of labels) {
+    const key = String(raw || "").toLowerCase().trim();
+    if (key && !seen.has(key)) {
+      seen.add(key);
+      unique.push(key);
+    }
+  }
+
+  const map = {};
+  const usedColors = new Set();
+  const remaining = [];
+
+  for (const key of unique) {
+    const preset = PRESET_COLORS.find((e) => e.match.some((kw) => key.includes(kw)));
+    if (preset && !usedColors.has(preset.color)) {
+      map[key] = preset.color;
+      usedColors.add(preset.color);
+    } else {
+      remaining.push(key);
+    }
+  }
+
+  let extraIdx = 0;
+  for (const key of remaining) {
+    const available = FALLBACK_PALETTE.find((c) => !usedColors.has(c));
+    if (available) {
+      map[key] = available;
+      usedColors.add(available);
+    } else {
+      const hue = Math.round((extraIdx * 137.508 + 25) % 360);
+      extraIdx += 1;
+      map[key] = `hsl(${hue}, 72%, 42%)`;
+    }
+  }
+
+  return map;
 }

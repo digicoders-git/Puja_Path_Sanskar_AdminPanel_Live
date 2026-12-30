@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import { useAuth } from "../context/AuthContext";
 import { toast } from "sonner";
 import {
@@ -11,7 +11,7 @@ import {
   FaPray, FaFire, FaBookOpen, FaCheckCircle, FaFileAlt, FaStar, FaShoppingCart, FaCalendarAlt, FaPrayingHands, FaClock
 } from "react-icons/fa";
 import PujaCharts from "../components/PujaCharts";
-import { getSpecColor } from "../utils/specColor";
+import { getSpecColor, buildUniqueColorMap } from "../utils/specColor";
 
 const THEME = "#E8621A";
 const THEME_LIGHT = "#fff4ee";
@@ -40,6 +40,13 @@ export default function PujaPage() {
   const [deleteId, setDeleteId] = useState(null);
   const [viewData, setViewData] = useState(null);
   const [search, setSearch] = useState("");
+  const pujaTypeColorMap = useMemo(
+    () => buildUniqueColorMap([
+      ...pujaTypes.map((t) => (typeof t === "string" ? t : t?.name)),
+      ...pujas.map((p) => p.pujaType),
+    ]),
+    [pujaTypes, pujas]
+  );
   const [filterTrending, setFilterTrending] = useState(false);
   const [selectedFilterTypes, setSelectedFilterTypes] = useState([]);
   const [filterDropdownOpen, setFilterDropdownOpen] = useState(false);
@@ -386,7 +393,16 @@ export default function PujaPage() {
                   </td>
                   <td className="px-4 py-3 font-bold text-gray-800 whitespace-nowrap">{p.pujaName}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
-                    <span className="text-xs font-extrabold" style={{ color: getSpecColor(p.pujaType) }}>{p.pujaType}</span>
+                    <span
+                      className="px-2.5 py-1 rounded-full text-xs font-bold text-white shadow-sm"
+                      style={{
+                        backgroundColor:
+                          pujaTypeColorMap[String(p.pujaType || "").toLowerCase().trim()] ||
+                          getSpecColor(p.pujaType),
+                      }}
+                    >
+                      {p.pujaType}
+                    </span>
                   </td>
                   <td className="px-4 py-3 text-orange-600 font-bold whitespace-nowrap">₹{p.basePrice || 0}</td>
                   <td className="px-4 py-3 text-gray-500 text-xs whitespace-nowrap">{p.duration}</td>

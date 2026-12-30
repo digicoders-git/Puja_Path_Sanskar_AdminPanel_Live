@@ -120,7 +120,6 @@ const FilePreview = ({ file, existingPath, type = "image", onRemove }) => {
           className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] shadow-lg"
         >✕</button>
       )}
-      <ImagePreviewModal image={previewImage} onClose={() => setPreviewImage(null)} />
     </div>
   );
 };
@@ -591,10 +590,10 @@ export default function PanditPage() {
                       {(Array.isArray(p.specializations) ? p.specializations : [p.specialization]).filter(Boolean).slice(0, 2).map((s, idx) => (
                         <span
                           key={idx}
-                          className="text-[11px] font-extrabold uppercase tracking-wide"
-                          style={{ color: getSpecColor(s) }}
+                          className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide text-white shadow-sm"
+                          style={{ backgroundColor: getSpecColor(s) }}
                         >
-                          {s}{idx === 0 && (Array.isArray(p.specializations) ? p.specializations : [p.specialization]).filter(Boolean).length > 1 ? "," : ""}
+                          {s}
                         </span>
                       ))}
                       {(p.specializations?.length > 2) && <span className="text-[9px] text-gray-400 font-bold">+{p.specializations.length - 2}</span>}
